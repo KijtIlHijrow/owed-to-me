@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11151b">
+<title>Owed to Me</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--fg:#1c1c1a;--muted:#66655f;--line:#e2e0d9;--accent:#0b5cad;--accent-fg:#fff;--soft:#e6eef8;
+--ok:#1f7a3f;--okbg:#e3f2e7;--warn:#8f5a00;--warnbg:#fbefd5;--no:#9b2c24;--nobg:#f8e2df;--wa:#1f8f4e;
+--display:'Fraunces',Georgia,serif;--body:'Public Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151b;--card:#181d25;--fg:#e8ebf0;--muted:#8e98a8;--line:#262d38;--accent:#7fb3e0;--accent-fg:#0c1118;--soft:rgba(127,179,224,.14);
+--ok:#86d39f;--okbg:rgba(134,211,159,.13);--warn:#e8bd6c;--warnbg:rgba(232,189,108,.13);--no:#f0948b;--nobg:rgba(240,148,139,.13);--wa:#3ccf7a}}
+:root[data-theme="dark"]{--bg:#11151b;--card:#181d25;--fg:#e8ebf0;--muted:#8e98a8;--line:#262d38;--accent:#7fb3e0;--accent-fg:#0c1118;--soft:rgba(127,179,224,.14);
+--ok:#86d39f;--okbg:rgba(134,211,159,.13);--warn:#e8bd6c;--warnbg:rgba(232,189,108,.13);--no:#f0948b;--nobg:rgba(240,148,139,.13);--wa:#3ccf7a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.item>span:last-child{display:flex;gap:6px;flex-shrink:0}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:17px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:20px 16px 120px}
+h1{font:600 1.6rem/1.2 var(--display);margin:0}
+.meta{color:var(--muted);font-size:.85rem;margin:4px 0 8px}
+.meta.bad{color:var(--no)}
+h2{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:24px 0 6px;display:flex;justify-content:space-between}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);min-height:56px}
+.row:first-child{border-top:0}
+.row .l{flex:1;min-width:0}
+.row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{color:var(--muted);font-size:.85rem}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.late{color:var(--no)}
+.empty{color:var(--muted);font-size:.92rem;padding:14px}
+button{font:600 .9rem var(--body);border:0;border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer;background:var(--soft);color:var(--accent)}
+button.wa{background:var(--wa);color:#fff}
+button.main{background:var(--accent);color:var(--accent-fg)}
+button.ghost{background:none;color:var(--muted)}
+.person{padding:10px 14px;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+.ph{display:flex;align-items:center;gap:10px;min-height:44px}
+.ph .n{flex:1;font-weight:700}
+.chip{display:inline-block;font-size:.75rem;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle;background:var(--nobg);color:var(--no)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0 4px 2px;color:var(--muted);font-size:.92rem}
+.item button{min-height:36px;font-size:.8rem}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:528px;min-height:52px;font-size:1rem;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.panel{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.panel h3{font:600 1.2rem var(--display);margin:0 0 4px}
+.panel .s{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+input{width:100%;font:17px var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);min-height:46px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button.on{background:var(--accent);color:var(--accent-fg)}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts button{flex:1;min-height:48px}
+.msg{color:var(--no);font-size:.9rem;min-height:1.2em;margin-top:8px}
+#loginWrap{max-width:400px;margin:15vh auto 0;padding:0 16px}
+footer{color:var(--muted);font-size:.75rem;margin-top:28px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div id="loginWrap" hidden>
+  <h1>Owed to Me</h1>
+  <p class="meta">Sign in with your Workout Log account.</p>
+  <form id="login">
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username">
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password">
+    <div class="acts"><button class="main" id="loginBtn">Sign in</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+</div>
+
+<main id="app" hidden>
+  <h1>Owed to Me</h1>
+  <div class="meta" id="read">Loading...</div>
+
+  <h2><span>Assign</span><span id="nAssign"></span></h2>
+  <div class="list" id="assign"></div>
+
+  <h2 id="checkH" hidden><span>Check these payments</span></h2>
+  <div class="list" id="check" hidden></div>
+
+  <h2><span>Chase</span><span id="total"></span></h2>
+  <div class="list" id="chase"></div>
+
+  <h2><span>Paid, last 14 days</span></h2>
+  <div class="list" id="paid"></div>
+
+  <footer><span id="ver"></span><button class="ghost" id="signout">Sign out</button></footer>
+</main>
+<button class="main fab" id="addBtn" hidden>+ Add a debt</button>
+
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+
+<script>
+(function(){
+  var VERSION="2026-12-04 14:28:33";
+  var LATE_DAYS=4;
+  var $=function(id){return document.getElementById(id)};
+  var sb,uid,people=[],debts=[],txs=[],meta=null;
+  var eur=function(n){return "€"+Number(n).toFixed(2)};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var today=function(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+  var age=function(iso){return Math.floor((Date.parse(today())-Date.parse(iso))/864e5)};
+  var dshort=function(iso){if(!iso)return"";var d=new Date(iso+"T12:00:00");return d.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]};
+  function when(ts){if(!ts)return"never";var d=new Date(ts),m=Math.round((Date.now()-d)/6e4);
+    if(m<60)return m+" min ago";if(m<1440)return Math.round(m/60)+" h ago";return dshort(d.toISOString().slice(0,10))+" "+d.toTimeString().slice(0,5)}
+  var shop=function(s){s=String(s||"").replace(/\*.*$/,"").trim();return s||"Payment"};
+  function fail(e){$("read").textContent="Could not save: "+(e&&e.message||e)+". Check your signal and try again.";$("read").className="meta bad"}
+
+  function load(){
+    return Promise.all([
+      sb.from("ledger_people").select("*").order("name"),
+      sb.from("ledger_debts").select("*").order("debt_date"),
+      sb.from("ledger_tx").select("*").in("status",["open","ask"]).order("date",{ascending:false}),
+      sb.from("ledger_meta").select("*").maybeSingle()
+    ]).then(function(r){
+      for(var i=0;i<r.length;i++)if(r[i].error)throw r[i].error;
+      people=r[0].data;debts=r[1].data;txs=r[2].data;meta=r[3].data;render();
+    }).catch(function(e){$("read").textContent="Can't reach your ledger: "+(e.message||e);$("read").className="meta bad"});
+  }
+
+  function render(){
+    var rd=meta&&meta.revolut_read_at,stale=!rd||Date.now()-Date.parse(rd)>36e5*26;
+    $("read").textContent="Revolut last read "+when(rd);$("read").className=stale?"meta bad":"meta";
+    // Assign
+    var sug=txs.filter(function(t){return t.kind==="suggest"});
+    $("nAssign").textContent=sug.length||"";
+    $("assign").innerHTML=sug.length?sug.map(function(t){
+      return '<div class="row"><div class="l"><div class="t">'+esc(shop(t.party||t.info))+'</div><div class="s">'+dshort(t.date)+'</div></div>'+
+      '<span class="amt">'+eur(t.amount)+'</span><button data-assign="'+esc(t.ref)+'">Who?</button></div>'}).join("")
+      :'<div class="empty">Nothing to assign. Wolt orders and similar payments show here after each Revolut read.</div>';
+    // Check
+    var ask=txs.filter(function(t){return t.kind==="income"});
+    $("checkH").hidden=$("check").hidden=!ask.length;
+    $("check").innerHTML=ask.map(function(t){
+      return '<div class="row"><div class="l"><div class="t">'+esc(t.party)+'</div><div class="s">'+dshort(t.date)+(t.info?" · "+esc(t.info):"")+'</div></div>'+
+      '<span class="amt">'+eur(t.amount)+'</span><button data-check="'+esc(t.ref)+'">Match</button></div>'}).join("");
+    // Chase
+    var open=debts.filter(function(d){return !d.paid_at}),by={};
+    open.forEach(function(d){(by[d.person]=by[d.person]||[]).push(d)});
+    var names=Object.keys(by).sort(function(a,b){return age(by[b][0].debt_date)-age(by[a][0].debt_date)});
+    var tot=open.reduce(function(s,d){return s+Number(d.amount)},0);
+    $("total").textContent=open.length?eur(tot):"";
+    $("chase").innerHTML=names.length?names.map(function(n){
+      var ds=by[n],sum=ds.reduce(function(s,d){return s+Number(d.amount)},0),old=age(ds[0].debt_date),late=old>=LATE_DAYS;
+      return '<div class="person"><div class="ph"><span class="n">'+esc(n)+(late?'<span class="chip">late '+old+' days</span>':'')+'</span>'+
+        '<span class="amt'+(late?' late':'')+'">'+eur(sum)+'</span><button class="wa" data-nudge="'+esc(n)+'">Nudge</button></div>'+
+        ds.map(function(d){return '<div class="item"><span>'+esc(d.what||"")+" · "+dshort(d.debt_date)+" · "+eur(d.amount)+'</span><span><button class="ghost" data-del="'+d.id+'">Delete</button><button data-paid="'+d.id+'">Paid</button></span></div>'}).join("")+'</div>'}).join("")
+      :'<div class="empty">Nobody owes you anything.</div>';
+    // Paid
+    var cut=Date.now()-14*864e5,paid=debts.filter(function(d){return d.paid_at&&Date.parse(d.paid_at)>cut}).sort(function(a,b){return Date.parse(b.paid_at)-Date.parse(a.paid_at)});
+    $("paid").innerHTML=paid.length?paid.map(function(d){
+      return '<div class="row"><div class="l"><div class="t">'+esc(d.person)+" · "+esc(d.what||"")+'</div><div class="s">paid '+dshort(d.paid_at.slice(0,10))+(d.paid_ref?" · matched in Revolut":"")+'</div></div><span class="amt">'+eur(d.amount)+' ✓</span><button class="ghost" data-undo="'+d.id+'">Undo</button></div>'}).join("")
+      :'<div class="empty">No payments in the last 14 days.</div>';
+  }
+
+  /* ---------- sheets ---------- */
+  function open(html){$("panel").onclick=null;$("panel").innerHTML=html;$("sheet").hidden=false}
+  function close(){$("sheet").hidden=true;$("panel").innerHTML=""}
+  $("sheet").addEventListener("click",function(e){if(e.target===$("sheet"))close()});
+
+  function debtSheet(opts){
+    // opts: {title, sub, amount, what, date, ref}
+    var sel=null,share="all";
+    var full=opts.amount;
+    open('<h3>'+esc(opts.title)+'</h3><p class="s">'+esc(opts.sub||"")+'</p>'+
+      '<label>Who owes you?</label><div class="pick" id="who">'+people.map(function(p){return '<button type="button" data-p="'+esc(p.name)+'">'+esc(p.name)+'</button>'}).join("")+
+      '<button type="button" data-new="1">+ New person</button></div>'+
+      '<input id="newName" placeholder="Name, as Revolut shows it" hidden>'+
+      (full?'<label>How much?</label><div class="pick" id="share"><button type="button" class="on" data-s="all">All '+eur(full)+'</button><button type="button" data-s="half">Half '+eur(full/2)+'</button><button type="button" data-s="other">Other</button></div>':'')+
+      '<input id="amt" type="number" inputmode="decimal" step="0.01" placeholder="Amount in €" '+(full?'hidden':'')+'>'+
+      '<label>What for?</label><input id="what" value="'+esc(opts.what||"")+'">'+
+      '<div class="acts"><button type="button" class="ghost" id="x">'+(opts.ref?"Not shared":"Cancel")+'</button><button type="button" class="main" id="ok">Save</button></div><div class="msg" id="m"></div>');
+    $("who").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+      [].forEach.call($("who").children,function(c){c.classList.remove("on")});b.classList.add("on");
+      if(b.dataset.new){sel=null;$("newName").hidden=false;$("newName").focus()}else{sel=b.dataset.p;$("newName").hidden=true}});
+    if(full)$("share").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+      [].forEach.call($("share").children,function(c){c.classList.remove("on")});b.classList.add("on");share=b.dataset.s;$("amt").hidden=share!=="other";if(share==="other")$("amt").focus()});
+    $("x").addEventListener("click",function(){
+      if(!opts.ref)return close();
+      sb.from("ledger_tx").update({status:"dismissed"}).eq("ref",opts.ref).then(function(r){if(r.error)return fail(r.error);close();load()})});
+    $("ok").addEventListener("click",function(){
+      var name=sel||$("newName").value.trim();
+      var amount=full&&share==="all"?full:full&&share==="half"?Math.round(full*50)/100:parseFloat($("amt").value);
+      if(!name){$("m").textContent="Pick who owes you.";return}
+      if(!(amount>0)){$("m").textContent="Type an amount.";return}
+      var p=Promise.resolve();
+      if(!people.some(function(x){return x.name===name}))p=sb.from("ledger_people").insert({name:name,revolut_name:name}).then(function(r){if(r.error)throw r.error});
+      p.then(function(){return sb.from("ledger_debts").insert({person:name,amount:amount,what:$("what").value.trim(),debt_date:opts.date||today(),source_ref:opts.ref||null})})
+       .then(function(r){if(r.error)throw r.error;if(opts.ref)return sb.from("ledger_tx").update({status:"assigned"}).eq("ref",opts.ref)})
+       .then(function(r){if(r&&r.error)throw r.error;close();load()}).catch(fail);
+    });
+  }
+
+  function checkSheet(t){
+    var open_=debts.filter(function(d){return !d.paid_at});
+    open('<h3>'+eur(t.amount)+' from '+esc(t.party)+'</h3><p class="s">'+dshort(t.date)+(t.info?" · "+esc(t.info):"")+'. Which debt does it pay?</p>'+
+      '<div class="list">'+(open_.length?open_.map(function(d){return '<div class="row"><div class="l"><div class="t">'+esc(d.person)+'</div><div class="s">'+esc(d.what||"")+" · "+dshort(d.debt_date)+'</div></div><span class="amt">'+eur(d.amount)+'</span><button data-m="'+d.id+'">This one</button></div>'}).join(""):'<div class="empty">No open debts.</div>')+'</div>'+
+      '<div class="acts"><button type="button" class="ghost" id="x">Not a debt payment</button></div>');
+    $("panel").onclick=function(e){var b=e.target.closest("button[data-m]");if(!b)return;
+      sb.from("ledger_debts").update({paid_at:new Date().toISOString(),paid_ref:t.ref}).eq("id",b.dataset.m)
+        .then(function(r){if(r.error)throw r.error;return sb.from("ledger_tx").update({status:"matched",debt_id:b.dataset.m}).eq("ref",t.ref)})
+        .then(function(r){if(r.error)throw r.error;close();load()}).catch(fail)};
+    $("x").addEventListener("click",function(){sb.from("ledger_tx").update({status:"ignored"}).eq("ref",t.ref).then(function(r){if(r.error)return fail(r.error);close();load()})});
+  }
+
+  function nudge(name){
+    var p=people.filter(function(x){return x.name===name})[0]||{};
+    var ds=debts.filter(function(d){return !d.paid_at&&d.person===name});
+    var sum=ds.reduce(function(s,d){return s+Number(d.amount)},0);
+    var first=name.split(" ")[0].toLowerCase();
+    var text=p.nudge_text||("hey "+first+" - "+ds.map(function(d){return(d.what||"that")+" "+eur(d.amount)}).join(", ")+(ds.length>1?" so "+eur(sum)+" in all":"")+" - whenever you get a chance x");
+    var url="https://wa.me/"+(p.phone?String(p.phone).replace(/\D/g,""):"")+"?text="+encodeURIComponent(text);
+    window.location.href=url;
+  }
+
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b||$("sheet").contains(b))return;
+    var d=b.dataset;
+    if(d.assign){var t=txs.filter(function(x){return x.ref===d.assign})[0];debtSheet({title:shop(t.party)+" · "+eur(t.amount),sub:dshort(t.date)+". Who was it for?",amount:Number(t.amount),what:shop(t.party),date:t.date,ref:t.ref})}
+    else if(d.check){checkSheet(txs.filter(function(x){return x.ref===d.check})[0])}
+    else if(d.nudge){nudge(d.nudge)}
+    else if(d.paid){sb.from("ledger_debts").update({paid_at:new Date().toISOString()}).eq("id",d.paid).then(function(r){if(r.error)return fail(r.error);load()})}
+    else if(d.undo){sb.from("ledger_debts").update({paid_at:null,paid_ref:null}).eq("id",d.undo).then(function(r){if(r.error)return fail(r.error);load()})}
+    else if(d.del){if(confirm("Delete this debt?"))sb.from("ledger_debts").delete().eq("id",d.del).then(function(r){if(r.error)return fail(r.error);load()})}
+  });
+  $("addBtn").addEventListener("click",function(){debtSheet({title:"Add a debt",sub:"Someone owes you for something you paid."})});
+
+  /* A newer version on the site reloads the page by itself. */
+  function checkVersion(){
+    if(VERSION==="dev")return;
+    fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null}).then(function(v){
+      v=v&&v.trim();if(!v||v===VERSION)return;
+      var tried=null;try{tried=sessionStorage.getItem("om-tried")}catch(e){}
+      if(tried===v)return;
+      try{sessionStorage.setItem("om-tried",v)}catch(e){}
+      location.replace(location.pathname+"?v="+encodeURIComponent(v));
+    },function(){});
+  }
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&uid){checkVersion();load()}});
+
+  function showApp(session){uid=session.user.id;$("loginWrap").hidden=true;$("app").hidden=false;$("addBtn").hidden=false;load()}
+  function showLogin(){
+    $("app").hidden=true;$("addBtn").hidden=true;$("loginWrap").hidden=false;
+    $("login").addEventListener("submit",function(ev){ev.preventDefault();
+      var email=$("email").value.trim(),pass=$("pass").value;$("loginBtn").disabled=true;
+      sb.auth.signInWithPassword({email:email,password:pass}).then(function(r){$("loginBtn").disabled=false;
+        if(r.error||!r.data.session){$("loginMsg").textContent="Sign-in did not work: "+(r.error?r.error.message:"no session.");return}
+        showApp(r.data.session)})});
+  }
+  $("signout").addEventListener("click",function(){sb.auth.signOut().then(function(){location.reload()})});
+  $("ver").textContent="Version "+VERSION;
+
+  var cfg=window.OM_CONFIG;
+  if(!window.supabase||!cfg){$("loginWrap").hidden=false;$("loginMsg").textContent="The page did not load fully. Check your signal, then reload."}
+  else{
+    sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    sb.auth.getSession().then(function(r){if(r.data&&r.data.session)showApp(r.data.session);else showLogin()});
+    checkVersion();
+  }
+})();
+</script>
+</body>
+</html>
